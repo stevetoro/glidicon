@@ -21,10 +21,8 @@ pub fn identicon_create_test() {
   })
 }
 
-fn should_be_fixture(image: String, file_name: String) {
-  let image_b64 =
-    bit_array.from_string(image)
-    |> bit_array.base64_encode(False)
+fn should_be_fixture(image: BitArray, file_name: String) {
+  let image_b64 = bit_array.base64_encode(image, False)
 
   let file_b64 =
     simplifile.read_bits("test/fixtures/" <> file_name <> ".png")

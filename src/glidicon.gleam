@@ -5,7 +5,7 @@ import gleam/list
 import glee_gd as egd
 
 pub opaque type Identicon {
-  Identicon(hash: BitArray, color: RGB, image: String)
+  Identicon(hash: BitArray, color: RGB, image: BitArray)
 }
 
 pub type RGB =
@@ -18,20 +18,20 @@ pub fn create(from input: String) -> Identicon {
   |> set_image
 }
 
-pub fn color(identicon: Identicon) {
+pub fn color(identicon: Identicon) -> RGB {
   identicon.color
 }
 
-pub fn hash(identicon: Identicon) {
+pub fn hash(identicon: Identicon) -> BitArray {
   identicon.hash
 }
 
-pub fn image(identicon: Identicon) {
+pub fn image(identicon: Identicon) -> BitArray {
   identicon.image
 }
 
 fn identicon() -> Identicon {
-  Identicon(<<>>, #(0, 0, 0), "")
+  Identicon(<<>>, #(0, 0, 0), <<>>)
 }
 
 fn set_hash(identicon: Identicon, input: String) -> Identicon {
@@ -93,19 +93,21 @@ fn calculate_diagonals(bits: List(#(Int, Int))) {
   })
 }
 
-fn draw_image(diagonals: List(#(#(Int, Int), #(Int, Int))), color: RGB) {
-  let defer = fn(binary, image) {
-    egd.destroy(image)
-    binary
-  }
-
-  let image = egd.create(250, 250)
+fn draw_image(
+  diagonals: List(#(#(Int, Int), #(Int, Int))),
+  color: RGB,
+) -> BitArray {
+  let assert Ok(image) = egd.create(250, 250)
   let fill_color = egd.color(color)
 
-  list.fold(diagonals, image, fn(image, diagonal) {
-    let #(top_left, bottom_right) = diagonal
-    egd.filled_rectangle(image, top_left, bottom_right, fill_color)
-  })
-  |> egd.render
-  |> defer(image)
+  let image =
+    list.fold(diagonals, image, fn(image, diagonal) {
+      let #(top_left, bottom_right) = diagonal
+      egd.filled_rectangle(image, top_left, bottom_right, fill_color)
+    })
+
+  let rendered = egd.render(image)
+  egd.destroy(image)
+  let assert Ok(binary) = rendered
+  binary
 }
