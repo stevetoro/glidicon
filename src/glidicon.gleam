@@ -1,16 +1,41 @@
+//// Generate identicon images from a string.
+////
+//// An identicon is a 5x5 mirrored grid drawn from an MD5 hash of the input.
+//// The first three hash bytes become the foreground RGB color. `image`
+//// returns a 250x250 PNG as bytes.
+////
+//// This package targets Erlang.
+////
+//// ```gleam
+//// import glidicon
+////
+//// pub fn main() {
+////   let identicon = glidicon.create("gleam")
+////   let png = glidicon.image(identicon)
+//// }
+//// ```
+
 import gleam/bit_array
 import gleam/crypto
 import gleam/int
 import gleam/list
 import glee_gd as egd
 
+/// A generated identicon.
+///
+/// The hash, foreground color, and PNG bytes are computed when the identicon
+/// is created.
 pub opaque type Identicon {
   Identicon(hash: BitArray, color: RGB, image: BitArray)
 }
 
+/// An RGB color with integer channels from `0` to `255`.
 pub type RGB =
   #(Int, Int, Int)
 
+/// Create an identicon from `input`.
+///
+/// The same input always produces the same hash, color, and image.
 pub fn create(from input: String) -> Identicon {
   identicon()
   |> set_hash(input)
@@ -18,14 +43,24 @@ pub fn create(from input: String) -> Identicon {
   |> set_image
 }
 
+/// The foreground color derived from the hash.
+///
+/// The red, green, and blue channels are the first three bytes of `hash`.
 pub fn color(identicon: Identicon) -> RGB {
   identicon.color
 }
 
+/// The MD5 hash of the input string.
+///
+/// MD5 is used only as a visual seed. It is not a security primitive.
 pub fn hash(identicon: Identicon) -> BitArray {
   identicon.hash
 }
 
+/// The identicon as PNG bytes.
+///
+/// The result is a binary, not UTF-8 text. Write it to a `.png` file or send
+/// it as binary data.
 pub fn image(identicon: Identicon) -> BitArray {
   identicon.image
 }
